@@ -1,12 +1,12 @@
 {
   "expo": {
     "name": "مهارت‌یار",
-    "slug": "p80b5e542e1a04163a7c4c9f619863844",
+    "slug": "skillyar",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "p80b5e542e1a04163a7c4c9f619863844",
+    "scheme": "skillyar",
     "platforms": [
       "android",
       "web"
@@ -14,14 +14,14 @@
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.p80b5e542e1a04163a7c4c9f619863844"
+      "bundleIdentifier": "com.salvia.skillyar"
     },
     "web": {
       "bundler": "metro",
       "output": "single"
     },
     "plugins": [
-      "./plugins/lovable-android-min-sdk",
+      "./plugins/android-min-sdk",
       "expo-router",
       "expo-asset",
       "expo-status-bar",
@@ -30,7 +30,7 @@
       "expo-font"
     ],
     "android": {
-      "package": "app.p80b5e542e1a04163a7c4c9f619863844"
+      "package": "com.salvia.skillyar"
     },
     "extra": {
       "supportsRTL": true
