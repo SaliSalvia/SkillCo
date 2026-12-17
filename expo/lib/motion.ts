@@ -77,8 +77,8 @@ export function project(velocity: number, deceleration = 0.998): number {
 /** UIScrollView-style resistance for a drag `overshoot` points past an edge of a `dimension`-point track. */
 export function rubberband(overshoot: number, dimension: number, c = 0.55): number {
   "worklet";
-  const x = Math.abs(overshoot);
-  return Math.sign(overshoot) * (1 - 1 / ((x * c) / dimension + 1)) * dimension;
+  const x = Math.abs(overshoot) * (1 - 1 / ((x * c) / dimension + 1)) * dimension;
+  return Math.sign(overshoot) * x;
 }
 
 export function nearest(points: readonly number[], value: number): number {
@@ -139,7 +139,7 @@ export function useSnapDrag({ points, axis = "y", size, duration = tempo.card, o
   return { offset, pan };
 }
 
-const SEEN_KEY = "lovable.entrance.seen";
+const SEEN_KEY = "app.entrance.seen";
 // iOS reads NSUserDefaults synchronously at launch, so the first frame already knows; elsewhere storage answers later.
 const seenScreens = new Set<string>(Platform.OS === "ios" ? ((Settings.get(SEEN_KEY) as string[] | undefined) ?? []) : []);
 let seenLoaded = Platform.OS === "ios";
