@@ -1,0 +1,47 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        working-directory: expo
+        run: bun install --frozen-lockfile
+
+      - name: Generate native Android project
+        working-directory: expo
+        run: bunx expo prebuild -p android --no-install
+
+      - name: Build APK (release, signed with the CI debug key)
+        working-directory: expo/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillyar-apk
+          path: expo/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

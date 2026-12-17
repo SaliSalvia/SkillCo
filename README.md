@@ -1,24 +1,25 @@
-# Android App Builder
+# مهارت‌یار (SkillYar)
 
-Build me an Android app for
+اپلیکیشن اندروید مهارت‌یار: کشف مهارت‌ها، همتاسازی، جلسهٔ زنده، کیف پول امانی (Escrow) و پیشرفت.
 
-This project was built with [Lovable](https://lovable.dev).
+- Expo (Expo Router + NativeWind)، رابط کاربری فارسی و راست‌به‌چپ (RTL)
+- منطق کسب‌وکار به‌صورت ماژول‌های خالص با تست در `expo/lib/app/`
+- بیلد خودکار APK با GitHub Actions: `/.github/workflows/android-build.yml`
 
-## Build with Lovable
+## بیلد APK
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/80b5e542-e1a0-4163-a7c4-c9f619863844).
+از تب **Actions**، ورک‌فلو «Build Android APK» را اجرا کنید (هر push به `main` هم آن را اجرا می‌کند) و فایل APK را از بخش Artifacts همان اجرا دانلود کنید.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## توسعهٔ محلی
 
-## Development
+پیش‌نیاز: Node.js و Bun.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+    git clone <repository-url>
+    cd skillyar/expo
+    bun install
+    bunx expo start
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## تست
+
+    cd expo
+    bun test lib/app
