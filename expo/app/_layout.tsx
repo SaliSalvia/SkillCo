@@ -6,7 +6,7 @@ import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { I18nManager, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
@@ -19,6 +19,12 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { useFonts, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, Vazirmatn_800ExtraBold } from "@expo-google-fonts/vazirmatn";
+import { useHydrated, useStore } from "../lib/app/store";
+
+// The app is Persian: lay everything out right to left. Takes effect on the launch after the first.
+I18nManager.allowRTL(true);
+if (Platform.OS !== "web" && !I18nManager.isRTL) I18nManager.forceRTL(true);
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -57,6 +63,9 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const [fontsLoaded] = useFonts({ Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, Vazirmatn_800ExtraBold });
+  const hydrated = useHydrated();
+  const appearance = useStore((st) => st.appearance);
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -70,8 +79,13 @@ export default function RootLayout() {
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
 
+  // The person's own choice of appearance (dark unless they change it) wins over the phone's.
+  useLayoutEffect(() => {
+    if (hydrated) colorScheme.set(appearance);
+  }, [appearance, hydrated]);
+
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || !fontsLoaded || !hydrated) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -84,14 +98,19 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
+                <StatusBar style={scheme === "dark" ? "light" : "dark"} />
                 <ExpandHost>
                   <Stack
                     screenOptions={{
-                      headerShown: false,
                       ...platformStackOptions,
+                      headerShown: false,
+                      contentStyle: { backgroundColor: navigationThemes[scheme].colors.background },
                     }}
-                  />
+                  >
+                    <Stack.Screen name="session/[id]" options={{ gestureEnabled: false }} />
+                    <Stack.Screen name="topup" options={{ presentation: "formSheet", sheetAllowedDetents: "fitToContents", sheetGrabberVisible: true }} />
+                    <Stack.Screen name="book/[id]" options={{ presentation: "formSheet", sheetAllowedDetents: "fitToContents", sheetGrabberVisible: true }} />
+                  </Stack>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

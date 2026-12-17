@@ -1,13 +1,16 @@
 {
   "expo": {
-    "name": "Untitled",
+    "name": "مهارت‌یار",
     "slug": "p80b5e542e1a04163a7c4c9f619863844",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p80b5e542e1a04163a7c4c9f619863844",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -28,6 +31,9 @@
     ],
     "android": {
       "package": "app.p80b5e542e1a04163a7c4c9f619863844"
+    },
+    "extra": {
+      "supportsRTL": true
     }
   }
 }
