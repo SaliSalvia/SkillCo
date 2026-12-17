@@ -77,8 +77,8 @@ export function project(velocity: number, deceleration = 0.998): number {
 /** UIScrollView-style resistance for a drag `overshoot` points past an edge of a `dimension`-point track. */
 export function rubberband(overshoot: number, dimension: number, c = 0.55): number {
   "worklet";
-  const x = Math.abs(overshoot) * (1 - 1 / ((x * c) / dimension + 1)) * dimension;
-  return Math.sign(overshoot) * x;
+  const x = Math.abs(overshoot);
+  return Math.sign(overshoot) * (1 - 1 / ((x * c) / dimension + 1)) * dimension;
 }
 
 export function nearest(points: readonly number[], value: number): number {
