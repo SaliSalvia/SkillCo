@@ -27,7 +27,7 @@ interface DisplayTextProps extends Omit<TextProps, "children"> {
 /**
  * Large type on its box, sized through props so `fit` can shrink one line to the width it has.
  *
- * `DisplayText.native.tsx` from Lovable's `expo-skia` skill puts the ink on the edges and gives `trim` its effect.
+ * `DisplayText.native.tsx` puts the ink on the edges and gives `trim` its effect.
  * It sets its margins and, when centered, its `transform`: offset it with a wrapping `View`, not `style` or `className`.
  */
 export function DisplayText({
@@ -73,7 +73,7 @@ export function DisplayText({
   }, [pending]);
 
   // The Skia version sets these margins and this transform from the ink. They are set here at no ink, so a caller's
-  // style lays out the same in Quick view as on a phone.
+  // style lays out the same on web as on a phone.
   const optical: TextStyle = fit
     ? { marginLeft: 0, marginRight: 0, textAlign: align }
     : align === "left"
