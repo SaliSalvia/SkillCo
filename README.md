@@ -1,97 +1,98 @@
 <div align="center">
 
-# مهارت‌یار (SkillYar)
-### پلتفرم کشف مهارت، همتاسازی و پیشرفت فردی
+# SkillYar — مهارت‌یار
+### Persian-First Skill Discovery, Matching & Growth Platform
 
-**محیطی برای کشف مهارت‌ها، اتصال افراد مناسب، برگزاری جلسه و پیگیری مسیر پیشرفت.**
+**An Expo/React Native app for finding skills, matching with the right people, scheduling sessions and tracking progress — fully RTL, TypeScript-strict.**
 
 ![Expo](https://img.shields.io/badge/Expo-React%20Native-000020?logo=expo&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict%20Modules-3178C6?logo=typescript&logoColor=white)
 ![RTL](https://img.shields.io/badge/UI-Persian%20RTL-0A7F5A)
-![Build](https://img.shields.io/badge/Build-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-0A7F5A)
 
 </div>
 
 ---
 
-## معرفی
+## What is this?
 
-**مهارت‌یار (SkillYar)** یک پروژه اپلیکیشن برای کشف و توسعه مهارت است. هدف محصول، کمک به کاربران برای یافتن مهارت‌های موردنیاز، همتاسازی با افراد مناسب، هماهنگی جلسه و پیگیری پیشرفت در یک تجربه فارسی و راست‌به‌چپ است.
+**SkillYar (مهارت‌یار)** is a Persian-language mobile product for discovering and developing skills: browse skills, match with people who complement yours, coordinate sessions, and track progress — in a fully right-to-left experience.
 
-این مخزن ساختار اولیه برنامه، منطق دامنه ماژولار و مسیر ساخت APK را نگهداری می‌کند. وجود Workflow ساخت یا طراحی جریان‌های Escrow و جلسه، به‌تنهایی به معنی راه‌اندازی سرویس عملیاتی پرداخت یا تماس زنده نیست؛ وضعیت هر بخش باید با پیاده‌سازی و آزمون همان نسخه تأیید شود.
+This repository contains the app's modular domain logic (Expo + Expo Router + NativeWind + TypeScript), separated from UI components so business rules can be tested and evolved independently (`bun test lib/app`), plus an Android APK build workflow.
 
-## دامنه محصول
+> **Prototype status:** the presence of a build workflow or UI flows (escrow wallet, live sessions) does not mean an operational payment or live-call service exists. Each subsystem's status must be verified against its implementation for a given version.
 
-- کشف و مرور مهارت‌ها.
-- همتاسازی کاربرها بر اساس نیاز و مهارت.
-- گردش‌کار هماهنگی و جلسه زنده.
-- مدل مفهومی کیف پول امانی (Escrow).
-- ثبت هدف، فعالیت و پیشرفت.
-- رابط فارسی با پشتیبانی راست‌به‌چپ.
+## Run locally
 
-## معماری و فناوری‌ها
-
-| بخش | فناوری |
-|---|---|
-| پلتفرم | Expo و React Native |
-| ناوبری | Expo Router |
-| استایل | NativeWind |
-| زبان | TypeScript |
-| منطق دامنه | ماژول‌های مستقل در expo/lib/app |
-| آزمون | Bun Test |
-| ساخت | GitHub Actions و APK Artifact |
-
-تفکیک منطق دامنه از اجزای UI، امکان آزمون و توسعه مستقل قوانین کسب‌وکار را فراهم می‌کند.
-
-## راه‌اندازی محلی
-
-پیش‌نیازها: Node.js، Bun و محیط Expo سازگار با نسخه قفل‌شده وابستگی‌ها.
-
-~~~bash
-git clone https://github.com/SaliSalvia/android-app-builder.git
-cd android-app-builder/expo
+```bash
+git clone https://github.com/SaliSalvia/SkillCo.git
+cd SkillCo/expo
 bun install
 bunx expo start
-~~~
+```
 
-## آزمون منطق برنامه
+## Test the domain logic
 
-~~~bash
+```bash
 cd expo
 bun test lib/app
-~~~
+```
 
-## ساخت APK
+## Build the APK
 
-از تب Actions، Workflow با عنوان Build Android APK را اجرا کنید. در صورت موفقیت، فایل APK از بخش Artifacts همان اجرا در دسترس خواهد بود. قبل از انتشار عمومی، نصب و عملکرد روی دستگاه واقعی، مسیرهای ناوبری و مدیریت وضعیت را آزمایش کنید.
+Actions tab → **Build Android APK** → the APK lands in that run's Artifacts. Before public release, test installation, navigation and state management on a real device.
 
-## وضعیت و محدودیت‌ها
+## Product scope
 
-این مخزن در دسته پروژه‌های محصولی/نمونه اولیه قرار می‌گیرد. پیش از معرفی قابلیت‌ها به‌عنوان سرویس فعال، موارد زیر باید جداگانه تأیید شوند:
+Skill discovery & browsing · user matching by need/skill · session coordination (conceptual) · escrow wallet (conceptual model) · goals & progress tracking · Persian RTL UI
 
-- پیاده‌سازی و امنیت جریان احراز هویت.
-- کارکرد واقعی همتاسازی و الگوریتم رتبه‌بندی.
-- زیرساخت تماس یا جلسه زنده.
-- سازوکار حقوقی، مالی و امنیتی Escrow.
-- ذخیره‌سازی پایدار، بازیابی خطا و محافظت از داده کاربران.
-- آزمون تجربه کاربر روی دستگاه‌های واقعی.
+## Status & limitations
 
-به‌ویژه، هرگونه نگهداری پول یا پرداخت واقعی نیازمند زیرساخت مالی، مجوزها و کنترل‌های امنیتی متناسب است؛ رابط کیف پول به‌تنهایی چنین قابلیتی را فراهم نمی‌کند.
+Before presenting any capability as a live service, these must be separately verified: authentication flow, real matching/ranking algorithm, live-session infrastructure, legal and financial escrow machinery, persistent storage & data protection, UX testing on real devices. Handling real money requires appropriate financial infrastructure, licenses and security controls.
 
-## حریم خصوصی
+## Privacy
 
-در توسعه و آزمایش، از داده‌های ساختگی استفاده کنید. اطلاعات هویتی، مالی و ارتباطی کاربران نباید در Log، Test Fixture یا Issue عمومی ثبت شود.
+Use synthetic data during development. Identity, financial and contact data must never appear in logs, test fixtures or public issues.
 
-## مجوز و مشارکت
+## License
 
-مجوز کد و وابستگی‌ها را از فایل‌های مخزن بررسی کنید. برای گزارش خطا، نسخه Expo، دستگاه، مراحل بازتولید و خروجی پاک‌سازی‌شده آزمون را ارائه دهید.
+MIT — see [LICENSE](LICENSE).
 
 ---
 
-<div align="center">
+<div dir="rtl">
 
-**مهارت‌یار — مسیر رشد مهارت با اتصال و پیشرفت قابل پیگیری.**
+# مهارت‌یار (SkillYar)
+### پلتفرم کشف مهارت، همتاسازی و پیشرفت فردی
 
-[مشاهده مخزن](https://github.com/SaliSalvia/android-app-builder)
+**محیطی فارسی و راست‌به‌چپ برای کشف مهارت‌ها، اتصال افراد مناسب، برگزاری جلسه و پیگیری مسیر پیشرفت.**
+
+## معرفی
+
+**مهارت‌یار** یک پروژهٔ اپلیکیشن Expo/React Native با TypeScript اکید است. منطق دامنه در ماژول‌های مستقل (`expo/lib/app`) نگه‌داری می‌شود و از اجزای UI جدا است؛ همین تفکیک امکان آزمون و توسعهٔ مستقل قوانین کسب‌وکار را فراهم می‌کند.
+
+> **وضعیت نمونهٔ اولیه:** وجود Workflow ساخت یا طراحی جریان‌های Escrow و جلسه به‌تنهایی به معنی راه‌اندازی سرویس عملیاتی پرداخت یا تماس زنده نیست؛ وضعیت هر بخش باید با پیاده‌سازی همان نسخه تأیید شود.
+
+## راه‌اندازی و آزمون
+
+```bash
+git clone https://github.com/SaliSalvia/SkillCo.git
+cd SkillCo/expo
+bun install
+bunx expo start
+bun test lib/app
+```
+
+## ساخت APK
+
+از تب Actions، Workflow «Build Android APK» را اجرا کنید؛ APK در بخش Artifacts همان اجرا در دسترس است.
+
+## وضعیت و محدودیت‌ها
+
+پیش از معرفی قابلیت‌ها به‌عنوان سرویس فعال، این‌ها باید جداگانه تأیید شوند: جریان احراز هویت، الگوریتم واقعی همتاسازی، زیرساخت جلسهٔ زنده، سازوکار حقوقی/مالی/امنیتی Escrow، ذخیره‌سازی پایدار و حفاظت داده، و آزمون تجربهٔ کاربر روی دستگاه واقعی. نگهداری پول واقعی نیازمند زیرساخت مالی، مجوزها و کنترل‌های امنیتی متناسب است.
+
+## حریم خصوصی و مجوز
+
+در توسعه از دادهٔ ساختگی استفاده کنید؛ اطلاعات هویتی و مالی هرگز در Log یا Issue عمومی ثبت نشود. مجوز: MIT — فایل [LICENSE](LICENSE).
 
 </div>
