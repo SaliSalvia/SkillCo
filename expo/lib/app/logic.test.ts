@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { hold, refund, release, settle, tip, topUp, earn, type Wallet } from "./escrow";
-import { normalizePhone, grouped } from "./fa";
+import { normalizeEmail, normalizePhone, grouped } from "./fa";
 import { rankIndex, rankName, rankProgress } from "./levels";
 import { matchScore, rankCandidates, sessionQuality, type Candidate } from "./matching";
 
@@ -67,6 +67,12 @@ describe("input", () => {
     expect(normalizePhone("+98 912 123 4567")).toBe("09121234567");
     expect(normalizePhone("9121234567")).toBe("09121234567");
     expect(normalizePhone("0212345")).toBeNull();
+  });
+  test("sign-up emails are cleaned up, and things that are not emails are refused", () => {
+    expect(normalizeEmail("  Ali@Example.IR ")).toBe("ali@example.ir");
+    expect(normalizeEmail("ali@example")).toBeNull();
+    expect(normalizeEmail("ali example@x.ir")).toBeNull();
+    expect(normalizeEmail("09121234567")).toBeNull();
   });
   test("amounts are grouped in threes", () => {
     expect(grouped(1250000)).toBe("۱٬۲۵۰٬۰۰۰");

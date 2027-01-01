@@ -1,44 +1,106 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
-import { useMemo, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Btn, Chip, RankLadder, Screen, T, TopBar } from "@/components/app/ui";
 import { Input } from "@/components/ui/Input";
 import { CITIES, SKILLS, skill } from "@/lib/app/data";
-import { fa, latin, normalizePhone, prettyPhone } from "@/lib/app/fa";
+import { loadProfile, requestCode, verifyCode } from "@/lib/app/account";
+import { fa, latin, normalizeEmail, normalizePhone } from "@/lib/app/fa";
 import { RANKS, RANK_XP, type RankIndex } from "@/lib/app/levels";
 import { get, set } from "@/lib/app/store";
 import { tick, success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { cn } from "@/lib/utils";
 
-type Step = "intro" | "interests" | "level" | "you" | "phone" | "code";
-const ORDER: Step[] = ["intro", "interests", "level", "you", "phone", "code"];
+type Step = "intro" | "interests" | "level" | "you" | "email" | "code";
+const ORDER: Step[] = ["intro", "interests", "level", "you", "email", "code"];
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
-  const [step, setStep] = useState<Step>("intro");
+  // Opened from the profile tab to sign in: the email step comes first.
+  const direct = useLocalSearchParams<{ signin?: string }>().signin === "1";
+  const [step, setStep] = useState<Step>(direct ? "email" : "intro");
+  /** Someone who says they already have an account: email first, the questions only if no profile is found. */
+  const [returning, setReturning] = useState(direct);
+  /** The email whose code was accepted; set when the questions come after signing in. */
+  const [verified, setVerified] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
   const [levels, setLevels] = useState<Record<string, RankIndex>>({});
   const [name, setName] = useState("");
   const [city, setCity] = useState<string>("تهران");
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
-  const sent = useMemo(() => String(10000 + Math.floor(Math.random() * 89999)), []);
+  const [busy, setBusy] = useState(false);
 
-  const back = () => setStep(ORDER[Math.max(0, ORDER.indexOf(step) - 1)]);
-  const finish = (verifiedPhone: string) => {
+  const back = () => {
+    if (step === "email" && returning) return direct ? router.back() : (setReturning(false), setStep("intro"));
+    if (step === "interests" && verified) return;
+    setStep(ORDER[Math.max(0, ORDER.indexOf(step) - 1)]);
+  };
+  const finish = (account: string) => {
     const xp = { ...get().xp };
     // Their own placement never lowers what is already counted for a skill.
     for (const id of interests) xp[id] = Math.max(xp[id] ?? 0, RANK_XP[levels[id] ?? 0]);
-    set({ onboarded: true, interests, name: name.trim() || "دوست مهارت‌یار", city, phone: verifiedPhone, xp });
+    set({ onboarded: true, interests, name: name.trim() || "دوست مهارت‌یار", city, phone: normalizePhone(phone) ?? "", email: account, xp });
     success();
     router.replace("/");
+  };
+  /** Leaves the "you" step: the phone number is optional, but a typed one must be a real mobile. */
+  const afterYou = () => {
+    if (phone.trim() && !normalizePhone(phone)) return setPhoneError("شمارهٔ موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود. می‌توانی خالی بگذاری.");
+    if (verified) finish(verified);
+    else setStep("email");
+  };
+  const sendCode = async () => {
+    const address = normalizeEmail(email);
+    if (!address) return setEmailError("نشانی ایمیل درست نیست. مثل name@example.com");
+    setBusy(true);
+    const result = await requestCode(address);
+    setBusy(false);
+    if (!result.ok) return setEmailError(result.message);
+    setCode("");
+    setCodeError("");
+    setStep("code");
+  };
+  const checkCode = async () => {
+    const address = normalizeEmail(email) ?? "";
+    const typed = latin(code).replace(/\D/g, "");
+    if (typed.length < 6) return setCodeError("کد را کامل وارد کن.");
+    setBusy(true);
+    const result = await verifyCode(address, typed);
+    if (!result.ok) {
+      setBusy(false);
+      return setCodeError(result.message);
+    }
+    const saved = await loadProfile();
+    setBusy(false);
+    if (returning && saved) {
+      // The account already has a profile: it is the truth for who this is.
+      const xp = { ...get().xp };
+      for (const [id, value] of Object.entries(saved.xp)) if (typeof value === "number") xp[id] = value;
+      set({ onboarded: true, email: address, name: saved.displayName, city: saved.city || get().city, phone: saved.phone ?? "", interests: saved.interests, xp });
+      success();
+      return router.replace("/");
+    }
+    if (returning && get().onboarded) {
+      // Already using the app on this phone: the account takes what is here.
+      set({ email: address });
+      success();
+      return router.replace("/");
+    }
+    if (returning) {
+      setVerified(address);
+      return setStep("interests");
+    }
+    finish(address);
   };
 
   if (step === "intro") {
@@ -66,16 +128,28 @@ export default function Welcome() {
             ))}
           </View>
           <Btn label="شروع کنیم" onPress={() => setStep("interests")} className="mt-group bg-[#f2b441]" />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setReturning(true);
+              setStep("email");
+            }}
+            className="mt-stack min-h-[48px] items-center justify-center active:opacity-70"
+          >
+            <T className="font-fas text-[15px] text-white">حساب دارم، وارد می‌شوم</T>
+          </Pressable>
         </View>
       </Screen>
     );
   }
 
+  // The questions after a sign-in have no email steps left, so they are not counted.
   const stepNo = ORDER.indexOf(step);
+  const title = returning && !verified ? "ورود" : verified ? `گام ${fa(stepNo)} از ${fa(3)}` : `گام ${fa(stepNo)} از ${fa(ORDER.length - 1)}`;
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <Screen>
-        <TopBar onBack={back} title={`گام ${fa(stepNo)} از ${fa(ORDER.length - 1)}`} />
+        <TopBar onBack={back} title={title} />
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[readable, { paddingHorizontal: 20, paddingBottom: 32 }]}>
           {step === "interests" ? (
             <>
@@ -155,15 +229,7 @@ export default function Welcome() {
                   <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} />
                 ))}
               </View>
-            </>
-          ) : null}
-
-          {step === "phone" ? (
-            <>
-              <T className="font-fax text-[28px]" style={{ lineHeight: 44 }}>
-                شمارهٔ موبایلت
-              </T>
-              <T className="mt-stack text-muted-foreground">یک کد تأیید برایت می‌فرستیم.</T>
+              <T className="mb-item mt-group font-fab text-[17px]">شمارهٔ موبایل (اختیاری)</T>
               <Input
                 value={phone}
                 onChangeText={(v) => {
@@ -174,10 +240,38 @@ export default function Welcome() {
                 keyboardType="phone-pad"
                 autoComplete="tel"
                 textContentType="telephoneNumber"
-                className="mt-group text-center font-fam text-[22px]"
+                className="text-center font-fam text-[17px]"
                 style={{ direction: "ltr" }}
               />
               {phoneError ? <T className="mt-stack text-[13px] text-destructive">{phoneError}</T> : null}
+            </>
+          ) : null}
+
+          {step === "email" ? (
+            <>
+              <T className="font-fax text-[28px]" style={{ lineHeight: 44 }}>
+                {returning ? "با ایمیلت وارد شو" : "ایمیلت"}
+              </T>
+              <T className="mt-stack text-muted-foreground">یک کد تأیید به ایمیلت می‌فرستیم.</T>
+              <Input
+                value={email}
+                onChangeText={(v) => {
+                  setEmail(v);
+                  setEmailError("");
+                }}
+                placeholder="name@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+                returnKeyType="send"
+                onSubmitEditing={sendCode}
+                accessibilityLabel="ایمیل"
+                className="mt-group text-center font-fam text-[19px]"
+                style={{ direction: "ltr" }}
+              />
+              {emailError ? <T className="mt-stack text-[13px] text-destructive">{emailError}</T> : null}
             </>
           ) : null}
 
@@ -186,25 +280,23 @@ export default function Welcome() {
               <T className="font-fax text-[28px]" style={{ lineHeight: 44 }}>
                 کد تأیید
               </T>
-              <T className="mt-stack text-muted-foreground">برای {prettyPhone(normalizePhone(phone) ?? "")}</T>
-              <View className="mt-group rounded-card bg-card p-inset">
-                <T className="text-[13px] text-muted-foreground">ارسال پیامک هنوز وصل نشده است. کد آزمایشی این بار:</T>
-                <T className="mt-inline font-fab text-[22px] text-primary" style={{ letterSpacing: 4 }}>
-                  {fa(sent)}
-                </T>
-              </View>
+              <T className="mt-stack text-muted-foreground">کدی را که به این نشانی فرستادیم وارد کن. اگر نیامد، پوشهٔ هرزنامه را هم ببین.</T>
+              <T className="mt-inline font-fam text-[15px]" style={{ direction: "ltr", textAlign: "right" }}>
+                {normalizeEmail(email) ?? ""}
+              </T>
               <Input
                 value={code}
                 onChangeText={(v) => {
                   setCode(v);
                   setCodeError("");
                 }}
-                placeholder="— — — — —"
+                placeholder="— — — — — —"
                 keyboardType="number-pad"
-                autoComplete="sms-otp"
+                autoComplete="one-time-code"
                 textContentType="oneTimeCode"
-                maxLength={5}
+                maxLength={8}
                 autoFocus
+                accessibilityLabel="کد تأیید"
                 className="mt-inset text-center font-fab text-[28px]"
                 style={{ letterSpacing: 8, direction: "ltr" }}
               />
@@ -216,27 +308,18 @@ export default function Welcome() {
         <View className="gap-stack px-margin pt-stack" style={[readable, { paddingBottom: insets.bottom + 16 }]}>
           {step === "interests" ? <Btn label={interests.length ? `ادامه با ${fa(interests.length)} مهارت` : "یک مهارت انتخاب کن"} disabled={!interests.length} onPress={() => setStep("level")} /> : null}
           {step === "level" ? <Btn label="ادامه" onPress={() => setStep("you")} /> : null}
-          {step === "you" ? <Btn label="ادامه" onPress={() => setStep("phone")} /> : null}
-          {step === "phone" ? (
+          {step === "you" ? <Btn label={verified ? "تمام" : "ادامه"} onPress={afterYou} /> : null}
+          {step === "email" ? (
             <>
-              <Btn
-                label="دریافت کد"
-                onPress={() => {
-                  if (!normalizePhone(phone)) return setPhoneError("شمارهٔ موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود.");
-                  setStep("code");
-                }}
-              />
-              <Btn kind="quiet" label="فعلاً بدون شماره ادامه می‌دهم" onPress={() => finish("")} />
+              <Btn label={busy ? "در حال فرستادن…" : "دریافت کد"} disabled={busy} onPress={sendCode} />
+              {returning ? null : <Btn kind="quiet" label="فعلاً بدون حساب ادامه می‌دهم" onPress={() => finish("")} />}
             </>
           ) : null}
           {step === "code" ? (
-            <Btn
-              label="تأیید و ورود"
-              onPress={() => {
-                if (latin(code).trim() !== sent) return setCodeError("کد درست نیست. دوباره نگاه کن.");
-                finish(normalizePhone(phone) ?? "");
-              }}
-            />
+            <>
+              <Btn label={busy ? "در حال بررسی…" : "تأیید و ورود"} disabled={busy} onPress={checkCode} />
+              <Btn kind="quiet" label="کد تازه بفرست" disabled={busy} onPress={sendCode} />
+            </>
           ) : null}
         </View>
       </Screen>

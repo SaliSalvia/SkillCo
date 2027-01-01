@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## SkillYar architecture
+- The product is the Android phone app in `expo/` (Expo Router + NativeWind). The web app at the root is only its backend (Lovable Cloud + routes under `src/routes/api/public/`); it has no pages of its own. Why: the brief is Android-only.
+- All UI text is Persian and every screen root is `Screen` from `expo/components/app/ui.tsx`, which sets `direction: "rtl"`; text uses `T` with the Vazirmatn families (`font-fa`, `font-fam`, `font-fas`, `font-fab`, `font-fax`). Why: RTL and weights must hold on first launch, before `I18nManager.forceRTL` applies.
+- Numbers shown to people go through `expo/lib/app/fa.ts` (Persian digits, grouped toman); stored values stay Latin.
+- App state lives in `expo/lib/app/store.ts` (one persisted on-device store); screens never write AsyncStorage themselves. Sessions and the wallet are still on-device only. Why: one store is the single place to swap for server calls.
+- Accounts: sign-in is by emailed code, and all account and profile calls go through `expo/lib/app/account.ts` (screens never call the auth client or `api.gen` themselves). The store holds the signed-in `email`; profile fields sync to the server from the store via `useProfileSync`. Why: the app must stay usable without an account.
+- Business rules are pure modules with tests in `expo/lib/app/` (`escrow.ts`, `levels.ts`, `matching.ts`, `logic.test.ts`, run with `bun test lib/app` from `expo/`). Escrow release must go through `settle()`.
+- Brand tokens `gold` (earned: XP, ranks, money) and `live` (online, passed) sit beside the semantic tokens in `global.css`, `lib/theme.ts` and `tailwind.config.ts`.

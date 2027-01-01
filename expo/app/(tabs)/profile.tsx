@@ -7,7 +7,8 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { ProgressRing } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { skill } from "@/lib/app/data";
-import { fa, grouped, prettyPhone } from "@/lib/app/fa";
+import { signOutAccount } from "@/lib/app/account";
+import { fa, grouped } from "@/lib/app/fa";
 import { rankIndex } from "@/lib/app/levels";
 import { clearSample, set, stats, useStore, type Appearance } from "@/lib/app/store";
 import { readable } from "@/lib/layout";
@@ -41,7 +42,10 @@ export default function Profile() {
             <T className="font-fax text-[22px]" style={{ lineHeight: 36 }}>
               {state.name}
             </T>
-            <T className="text-[13px] text-muted-foreground">{state.phone ? prettyPhone(state.phone) : "بدون شماره"}، {state.city}</T>
+            <T className="text-[13px] text-muted-foreground" numberOfLines={1}>
+              {state.email || "بدون حساب"}
+            </T>
+            <T className="text-[13px] text-muted-foreground">{state.city}</T>
           </View>
           <ProgressRing progress={st.trust / 100} size={64} label={fa(st.trust)} color={colors.live} accessibilityLabel={`امتیاز اعتماد ${st.trust} از ۱۰۰`} />
         </View>
@@ -98,6 +102,20 @@ export default function Profile() {
               detail="جلسه‌ها، امتیازها و موجودی فعلی نمونه‌اند"
             />
           ) : null}
+          <Row onPress={() => router.push("/edit-profile")} leading={<Icon name="pencil" android="edit" size={22} color={colors.mutedForeground} />} title="ویرایش پروفایل" detail="نام، شهر و شمارهٔ موبایل" trailing={chevron} />
+          {state.email ? (
+            <Row
+              onPress={() => {
+                void signOutAccount();
+                toast.show({ message: "از حساب خارج شدی" });
+              }}
+              leading={<Icon name="rectangle.portrait.and.arrow.right" android="logout" size={22} color={colors.mutedForeground} />}
+              title="خروج از حساب"
+              detail="داده‌های روی این گوشی می‌ماند"
+            />
+          ) : (
+            <Row onPress={() => router.push("/welcome?signin=1")} leading={<Icon name="envelope" android="mail" size={22} color={colors.primary} />} title="ورود یا ثبت‌نام با ایمیل" detail="تا پروفایلت در حسابت بماند" trailing={chevron} />
+          )}
           <Row onPress={() => router.push("/privacy")} leading={<Icon name="shield" size={22} color={colors.mutedForeground} />} title="حریم خصوصی" trailing={chevron} />
           <Row onPress={() => router.push("/delete-account")} leading={<Icon name="person.circle" android="person_remove" size={22} color={colors.destructive} />} title="حذف حساب" trailing={chevron} last />
         </View>

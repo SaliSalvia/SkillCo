@@ -36,6 +36,8 @@ export type State = {
   onboarded: boolean;
   appearance: Appearance;
   name: string;
+  /** The signed-in account's email; empty while the person uses the app without an account. */
+  email: string;
   phone: string;
   city: string;
   interests: string[];
@@ -92,6 +94,7 @@ const fresh = (): State => ({
   onboarded: false,
   appearance: "dark",
   name: "",
+  email: "",
   phone: "",
   city: "تهران",
   interests: [],

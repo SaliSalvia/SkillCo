@@ -20,6 +20,8 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { useFonts, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, Vazirmatn_800ExtraBold } from "@expo-google-fonts/vazirmatn";
+import { LovableApiGate } from "../components/lovable-api-gate";
+import { useProfileSync } from "../lib/app/account";
 import { useHydrated, useStore } from "../lib/app/store";
 
 // The app is Persian: lay everything out right to left. Takes effect on the launch after the first.
@@ -66,6 +68,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, Vazirmatn_800ExtraBold });
   const hydrated = useHydrated();
   const appearance = useStore((st) => st.appearance);
+  useProfileSync(hydrated);
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -100,6 +103,7 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style={scheme === "dark" ? "light" : "dark"} />
                 <ExpandHost>
+                  <LovableApiGate>
                   <Stack
                     screenOptions={{
                       ...platformStackOptions,
@@ -111,6 +115,7 @@ export default function RootLayout() {
                     <Stack.Screen name="topup" options={{ presentation: "formSheet", sheetAllowedDetents: "fitToContents", sheetGrabberVisible: true }} />
                     <Stack.Screen name="book/[id]" options={{ presentation: "formSheet", sheetAllowedDetents: "fitToContents", sheetGrabberVisible: true }} />
                   </Stack>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

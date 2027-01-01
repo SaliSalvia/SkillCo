@@ -32,6 +32,12 @@ export function normalizePhone(input: string): string | null {
   return /^09\d{9}$/.test(d) ? d : null;
 }
 
+/** An email as typed (spaces, capitals) to its stored form, or null when it is not an email address. */
+export function normalizeEmail(input: string): string | null {
+  const e = input.trim().toLowerCase();
+  return e.length <= 254 && /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(e) ? e : null;
+}
+
 /** 09121234567 → "۰۹۱۲ ۱۲۳ ۴۵۶۷" */
 export function prettyPhone(phone: string): string {
   return fa(`${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7)}`);
